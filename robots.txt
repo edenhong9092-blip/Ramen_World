@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://edenhong9092-blip.github.io/Ramen_World/sitemap.xml
