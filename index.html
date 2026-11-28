@@ -340,7 +340,14 @@ const SND={};
 function sload(n){const a=new Audio();a.preload='auto';a.addEventListener('error',()=>{a._bad=1});a.src='sounds/'+n+'.wav';try{a.load()}catch(e){}return a}
 ['insert','start','tap','alert','battle','result','timerDone'].forEach(n=>SND[n]=sload(n));
 for(let k=0;k<7;k++){SND['blip_q'+k]=sload('blip_q'+k);SND['blip_n'+k]=sload('blip_n'+k)}
-function splay(n){const a=SND[n];if(!a||a._bad||a.readyState<2)return false;try{const c=a.cloneNode();const p=c.play();if(p&&p.catch)p.catch(()=>{try{syn[n.startsWith('blip')?'tap':n]()}catch(e){}});return true}catch(e){return false}}
+const SLOG=[];function slog(m){SLOG.unshift(new Date().toTimeString().slice(0,8)+' '+m);SLOG.length=Math.min(SLOG.length,8);if(window.sdbgDraw)sdbgDraw()}
+function splay(n){const a=SND[n];if(!a||a._bad||a.readyState<2){slog(n+': 파일 미준비('+(a?(a._bad?'오류':'rs'+a.readyState):'없음')+') → 합성음');return false}try{const c=a.cloneNode();const p=c.play();if(p&&p.then)p.then(()=>{if(!n.startsWith('blip'))slog(n+': 파일 재생 OK')},e=>{slog(n+': 재생 거부 '+e.name);try{syn[n.startsWith('blip')?'tap':n]()}catch(x){}});return true}catch(e){slog(n+': 예외 '+e.name);return false}}
+/* 소리 진단 패널: 주소 끝에 ?snd 를 붙이면 표시 */
+if(/[?&#]snd/.test(location.href)){const d=document.createElement('div');d.id='sdbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;background:#000c;color:#0f0;font:11px/1.4 monospace;padding:6px 8px;max-width:330px;border:1px solid #0f0;white-space:pre-wrap';document.body.appendChild(d);
+ const b=document.createElement('button');b.textContent='▶ 테스트 (파일 / 합성음)';b.style.cssText='display:block;margin-top:4px;font:11px monospace';
+ window.sdbgDraw=()=>{const ok=Object.values(SND).filter(a=>!a._bad&&a.readyState>=2).length,bad=Object.values(SND).filter(a=>a._bad).length;d.firstChild&&d.firstChild.nodeType===3?d.firstChild.textContent='':0;d.textContent='SND v5 | muted='+muted+' | AC='+(AC?AC.state:'없음')+'\n파일 준비 '+ok+'/'+Object.keys(SND).length+(bad?' 오류 '+bad:'')+'\n'+SLOG.join('\n');d.appendChild(b)};
+ b.onclick=e=>{e.stopPropagation();splay('start');setTimeout(()=>{try{syn.tap();slog('합성음 tap 호출 (AC='+AC.state+')')}catch(x){slog('합성음 예외 '+x.name)}},1200)};
+ sdbgDraw();setInterval(sdbgDraw,1000)}
 const sfx={};
 ['insert','start','tap','alert','battle','result','timerDone'].forEach(n=>sfx[n]=()=>{if(muted)return;if(!splay(n))syn[n]()});
 sfx.blip=(ch,who)=>{if(muted||/[\s.,!?…]/.test(ch))return;const k=ch.charCodeAt(0)%7;if(who==='SYSTEM'||!splay((who==='???'?'blip_q':'blip_n')+k))syn.blip(ch,who)};
