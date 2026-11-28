@@ -325,7 +325,7 @@ function unlockAudio(){try{const a=ac(),b=a.createBuffer(1,1,22050),s=a.createBu
 ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}});
 function tone(f,t0,dur,type='square',vol=0.08,f2){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+t0+dur*0.8);g.gain.setValueAtTime(0.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+0.02)}
-const sfx={
+const syn={
  insert(){if(muted)return;tone(300,0,.14,'triangle',.09,900);tone(520,.14,.1,'triangle',.09,1350);tone(240,.26,.08,'square',.06,160)},
  start(){if(muted)return;[[587,0],[740,.08],[880,.16],[988,.24]].forEach(([f,t])=>tone(f,t,.1,'square',.07));tone(1319,.34,.55,'square',.06);tone(659,.34,.55,'triangle',.08)},
  tap(){if(muted)return;tone(880,0,.05)},
@@ -335,6 +335,15 @@ const sfx={
  timerDone(){if(muted)return;[0,.15,.3].forEach(t=>tone(1047,t,.1,'square',.07))},
  blip(ch,who){if(muted||/[\s.,!?…]/.test(ch))return;const base=who==='???'?760:(who==='SYSTEM'?420:560);tone(base+(ch.charCodeAt(0)%7)*38,0,.045,who==='???'?'triangle':'square',.04)}
 };
+/* 효과음 파일(sounds/*.wav, 위 합성음을 그대로 미리 렌더) 우선 재생. 추적 방지 등으로 합성음이 막힌 브라우저 대응. 파일이 없거나 재생 못 하면 합성음으로 대체 */
+const SND={};
+function sload(n){const a=new Audio();a.preload='auto';a.addEventListener('error',()=>{a._bad=1});a.src='sounds/'+n+'.wav';try{a.load()}catch(e){}return a}
+['insert','start','tap','alert','battle','result','timerDone'].forEach(n=>SND[n]=sload(n));
+for(let k=0;k<7;k++){SND['blip_q'+k]=sload('blip_q'+k);SND['blip_n'+k]=sload('blip_n'+k)}
+function splay(n){const a=SND[n];if(!a||a._bad||a.readyState<2)return false;try{const c=a.cloneNode();const p=c.play();if(p&&p.catch)p.catch(()=>{try{syn[n.startsWith('blip')?'tap':n]()}catch(e){}});return true}catch(e){return false}}
+const sfx={};
+['insert','start','tap','alert','battle','result','timerDone'].forEach(n=>sfx[n]=()=>{if(muted)return;if(!splay(n))syn[n]()});
+sfx.blip=(ch,who)=>{if(muted||/[\s.,!?…]/.test(ch))return;const k=ch.charCodeAt(0)%7;if(who==='SYSTEM'||!splay((who==='???'?'blip_q':'blip_n')+k))syn.blip(ch,who)};
 document.querySelectorAll('[data-mute],#gmute').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();muted=!muted;document.querySelectorAll('[data-mute],#gmute').forEach(x=>x.textContent=muted?'SND OFF':'SND ON');if(!muted)sfx.tap()}));
 
 /* ===== 인트로 (intro2 영상 + 코드 오버레이, overlay.html 타임라인) ===== */
