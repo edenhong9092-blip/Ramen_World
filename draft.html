@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>라면 물 양 계산기 · 수도 몇 초면 딱 맞는 라면 물 | 라면 워리어</title>
+<meta name="description" content="냄비와 라면을 고르면 물 양(ml)과 수도 몇 초 틀면 되는지 알려주는 라면 물 높이 계산기. 신라면·진라면·너구리·짜파게티·불닭볶음면 등 제조사 공식 조리법(물 양, 조리 시간) 기준.">
+<!-- TODO(출시 전): https://ramen-warrior.example/ 을 실제 도메인으로 교체 (canonical, og:url, JSON-LD, sitemap.xml, robots.txt 전부) -->
+<link rel="canonical" href="https://ramen-warrior.example/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="라면 워리어">
+<meta property="og:title" content="라면 물 양 계산기 · 수도 몇 초면 딱 맞는 라면 물">
+<meta property="og:description" content="냄비+라면 고르면 물 양과 수도 몇 초인지 바로. 제조사 공식 조리법 기준.">
+<meta property="og:url" content="https://ramen-warrior.example/">
+<meta name="theme-color" content="#1A1226">
+<script type="application/ld+json" id="ldApp">
+{"@context":"https://schema.org","@type":"WebApplication","name":"라면 워리어","alternateName":["RAMEN WARRIOR","라면 물 높이 계산기","라면 물 양 계산기"],"url":"https://ramen-warrior.example/","applicationCategory":"LifestyleApplication","operatingSystem":"Any (웹 브라우저)","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"냄비 크기와 라면 종류, 봉지 수를 고르면 라면 물 양(ml), 냄비 속 물 높이, 수도를 몇 초 틀면 되는지 알려주는 계산기."}
+</script>
+<script type="application/ld+json" id="ldFaq">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"라면 2개 끓일 때 물 양은?","acceptedAnswer":{"@type":"Answer","text":"농심 공식 블로그 기준 신라면 2개는 880ml, 3개 1,400ml, 4개 1,800ml야. 1개 550ml의 단순 배수가 아니야."}},
+{"@type":"Question","name":"라면 물 수도 몇 초 틀면 돼?","acceptedAnswer":{"@type":"Answer","text":"물 양을 내 수도 속도(ml/초)로 나눈 값이야. 앱의 수돗물 탭에서 컵이 차는 시간을 한 번 재면 초 단위로 알려줘."}},
+{"@type":"Question","name":"계량컵 없이 봉지라면 물 맞추는 법은?","acceptedAnswer":{"@type":"Answer","text":"냄비 지름으로 물 높이를 계산해서 냄비 바닥에서 검지 몇 마디인지 알려줘."}}
+]}
+</script>
+<style>
+@font-face{font-family:"Galmuri11";src:url(fonts/Galmuri11.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Galmuri11";src:url(fonts/Galmuri11-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Press Start 2P";src:url(fonts/PressStart2P.woff2) format("woff2")}
+:root{--ink:#1A1226;--panel:#2E2347;--cream:#FFF1D0;--yellow:#FFD23F;--red:#D92B2B;--water:#3EC7F4;--green:#5BD16A;--pot:#8C8FA8;--shadow:#0F0A18;--orange:#FF8A1F;
+--ko:'Galmuri11','Galmuri9',monospace;--px:'Press Start 2P',monospace}
+*{box-sizing:border-box;margin:0;border-radius:0}
+img,canvas{image-rendering:pixelated}
+html,body{min-height:100%}
+body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;justify-content:center}
+#app{position:relative;width:100%;max-width:420px;min-height:100vh;min-height:100dvh;background:var(--ink);overflow:hidden}
+.scan::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);max-width:420px;margin:auto}
+.hidden{display:none!important}
+.px{font-family:var(--px)}
+/* 상단 마퀴 + 하단 크레딧 */
+.mq{display:flex;justify-content:space-between;align-items:center;background:var(--red);border-bottom:4px solid var(--cream);padding:8px 12px;font-family:var(--px);font-size:10px}
+.lights{display:flex;gap:4px}.lights i{width:8px;height:8px;background:var(--yellow);animation:chase 1s steps(1) infinite}.lights i:nth-child(2n){animation-delay:.5s}
+@keyframes chase{50%{background:var(--ink)}}
+.mutebtn{font-family:var(--px);font-size:10px;background:var(--panel);color:var(--cream);border:3px solid var(--cream);padding:6px 8px;cursor:pointer;min-height:32px}
+.credit{position:fixed;bottom:0;padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;width:100%;max-width:420px;display:flex;justify-content:space-between;padding:7px 12px;background:var(--shadow);border-top:3px solid var(--pot);font-family:var(--px);font-size:9px;color:var(--yellow);z-index:20}
+.screen{padding:0 0 calc(80px + env(safe-area-inset-bottom))}
+.body{padding:14px}
+.card{background:var(--panel);border:4px solid var(--cream);box-shadow:4px 4px 0 var(--shadow);padding:10px;margin-bottom:14px}
+.card h3{font-size:12px;color:var(--yellow);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--ko);font-size:13px;color:var(--cream);background:var(--ink);border:3px solid var(--pot);padding:8px 10px;min-height:44px;cursor:pointer;box-shadow:3px 3px 0 var(--shadow)}
+.chip.on{background:var(--yellow);color:var(--ink);border-color:var(--cream);box-shadow:3px 3px 0 var(--red)}
+.chip:active{transform:translate(3px,3px);box-shadow:none}
+.btn{width:100%;min-height:52px;font-family:var(--ko);font-size:16px;font-weight:700;background:var(--red);color:var(--cream);border:4px solid var(--cream);box-shadow:0 6px 0 var(--shadow);cursor:pointer;margin-bottom:6px}
+.btn:active{transform:translateY(6px);box-shadow:none}
+.btn.sec{background:var(--panel);font-size:13px;min-height:44px;margin-top:12px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper .chip{width:44px;padding:0;text-align:center;font-size:18px}
+.stepper .n{font-family:var(--px);font-size:20px;color:var(--yellow);min-width:40px;text-align:center}
+.potpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.potpick .chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+.potpick .chip small{font-size:11px;opacity:.8}
+.potpick img{width:100%;height:56px;object-fit:cover;border:2px solid var(--pot);background:#fff}
+/* 캐릭터 포트레이트 */
+.portrait{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}
+.pbox{flex:1;border:4px solid var(--cream);background:var(--panel);box-shadow:4px 4px 0 var(--shadow);position:relative;overflow:hidden}
+.pbox img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pbox span{position:absolute;left:0;bottom:0;right:0;font-size:11px;padding:3px 6px;background:rgba(15,10,24,.85)}
+.pbox.foe{border-color:var(--water)}
+.vs{font-family:var(--px);font-size:14px;color:var(--yellow);text-shadow:2px 2px 0 var(--red);align-self:center}
+/* 결과 */
+.hs{border:4px solid var(--yellow);background:var(--ink);padding:12px;text-align:center;box-shadow:4px 4px 0 var(--red);margin-bottom:14px}
+.stage{display:inline-block;font-family:var(--px);font-size:9px;background:var(--green);color:var(--ink);padding:4px 6px;margin-bottom:6px}
+.hs small{font-family:var(--px);font-size:9px;color:var(--yellow);display:block;margin-bottom:8px}
+.sec-big{font-family:var(--px);font-size:54px;line-height:1.1;color:var(--yellow);text-shadow:4px 4px 0 var(--red);margin:6px 0}
+.sec-big span{font-family:var(--ko);font-size:20px;text-shadow:2px 2px 0 var(--red)}
+.hs .sub2{font-size:12px}
+.hs .appn{font-family:var(--px);font-size:8px;opacity:.6;margin-top:8px}
+.hs .fighter{display:flex;justify-content:center;gap:10px;margin-top:10px}
+.hs .fighter img{width:84px;height:84px;object-fit:cover;border:3px solid var(--cream)}
+.hs .fighter img.dead{filter:grayscale(1) brightness(.6);transform:rotate(12deg)}
+.pot-vis{position:relative;height:96px;margin:0 0 14px;background:var(--ink);border:4px solid var(--pot);overflow:hidden}
+.water{position:absolute;left:0;right:0;bottom:0;background:var(--water);border-top:4px solid #bff0ff;transition:height .6s steps(8)}
+.noodle{position:absolute;left:28%;width:44%;bottom:0;height:22px;background:var(--yellow);box-shadow:0 0 0 4px var(--orange)}
+.pot-vis b{position:absolute;right:6px;top:4px;font-size:11px;color:var(--yellow)}
+.row2{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:2px dashed #5b4a80}
+.row2:last-of-type{border:0}
+.pbar{height:12px;background:var(--ink);border:3px solid var(--pot);margin-bottom:10px}.pbar u{display:block;height:100%;width:0;background:var(--water)}
+#fillVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;image-rendering:auto}
+.goal{position:absolute;left:0;right:0;border-top:3px dashed var(--red);z-index:2}
+.steps{display:flex;gap:6px;margin-bottom:12px}.steps i{flex:1;height:8px;background:var(--panel);border:2px solid var(--pot)}.steps i.on{background:var(--yellow);border-color:var(--cream)}
+.car{display:flex;align-items:center;gap:6px}.car .arr{width:40px;padding:0;flex:none;text-align:center;font-size:16px}
+.track{flex:1;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing;scroll-snap-type:none}
+.rc{flex:0 0 100%;scroll-snap-align:center;background:var(--ink);border:3px solid var(--pot);box-shadow:3px 3px 0 var(--shadow);padding:22px 8px;text-align:center;min-height:120px;color:var(--cream);font-family:var(--ko);user-select:none}
+.rc.on{background:var(--yellow);color:var(--ink);border-color:var(--cream);box-shadow:3px 3px 0 var(--red)}
+.rc b{display:block;font-size:22px;margin-bottom:6px}.rc small{font-size:12px;opacity:.8}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;background:var(--pot)}.dots i.on{background:var(--yellow)}
+.hint2{font-size:11px;text-align:center;opacity:.7;margin-top:8px}
+.chosen{font-size:13px;text-align:center;line-height:1.6;color:var(--yellow)}
+.pickbody .potpick .chip{padding:6px}
+.hstap{margin-top:8px;display:inline-block;font-size:13px;font-weight:700;background:var(--water);color:var(--ink);border:3px solid var(--cream);padding:5px 10px}
+.tabs{display:flex;gap:4px;padding:8px 10px 0;background:var(--ink);position:sticky;top:0;z-index:15}
+.tab{flex:1;font-family:var(--ko);font-size:13px;font-weight:700;color:var(--cream);background:var(--panel);border:3px solid var(--pot);border-bottom:0;padding:10px 0;min-height:44px;cursor:pointer}
+.tab.on{background:var(--yellow);color:var(--ink);border-color:var(--cream)}
+.alarmbar{position:sticky;top:60px;z-index:14;display:flex;justify-content:space-between;align-items:center;background:var(--red);border:3px solid var(--cream);margin:8px 10px 0;padding:6px 10px;font-weight:700;animation:blink 1s steps(2) infinite}
+.alarmbar.hidden{display:none}
+.opt{width:100%;margin-bottom:12px;text-align:center}
+.guide{padding:18px 14px calc(70px + env(safe-area-inset-bottom));border-top:4px dashed var(--pot);font-size:12px;line-height:1.7;color:var(--cream)}
+.guide h2{font-size:13px;color:var(--yellow);margin-bottom:10px}
+.guide h3{font-size:12px;color:var(--water);margin:12px 0 4px}
+.guide p{opacity:.9}.guide .small{font-size:11px;opacity:.7;margin-top:8px}
+.guide table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+.guide th,.guide td{border:2px solid #5b4a80;padding:5px;text-align:left;vertical-align:top}
+.guide th{background:var(--panel);color:var(--yellow)}
+.guide .na{color:var(--pot)}.guide a{color:var(--water)}
+.howto{font-size:12px;line-height:1.6;margin:0 0 10px;padding-left:18px}.howto li{margin-bottom:4px}.howto b{color:var(--yellow)}
+.flashy{animation:flashy .4s steps(2) 3}@keyframes flashy{50%{background:var(--yellow);color:var(--ink)}}
+.warn{font-size:11px;color:var(--yellow);margin-top:8px;line-height:1.5}
+.link{background:none;border:0;color:var(--yellow);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:32px}
+.timer{font-family:var(--px);font-size:40px;text-align:center;color:var(--yellow);text-shadow:3px 3px 0 var(--red);margin:8px 0}
+.timer.done{color:var(--green);font-size:22px;text-shadow:3px 3px 0 var(--shadow)}
+.tlab{font-size:12px;text-align:center}
+.tadj{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+/* 게이트·인트로 */
+#gate{position:absolute;inset:0;z-index:30;background:radial-gradient(circle at 50% 38%,#4a2a6e 0,#1A1226 62%);cursor:pointer}
+.coin{position:absolute;left:50%;top:22%;margin-left:-42px;animation:coinspin .8s steps(4) infinite}
+@keyframes coinspin{0%{transform:scaleX(1)}25%{transform:scaleX(.5)}50%{transform:scaleX(.1)}75%{transform:scaleX(.5)}100%{transform:scaleX(1)}}
+.insert{position:absolute;left:0;right:0;top:46%;text-align:center;font-family:var(--px);font-size:16px;color:var(--yellow);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.skip{position:absolute;left:10px;top:10px;font-size:12px;background:var(--panel);color:var(--cream);border:3px solid var(--pot);padding:8px 10px;min-height:40px;cursor:pointer;font-family:var(--ko);z-index:3}
+.gmute{position:absolute;right:10px;top:10px;z-index:3}
+.gcredit{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:7px 12px;background:var(--shadow);border-top:3px solid var(--pot);font-family:var(--px);font-size:9px;color:var(--yellow)}
+.hint{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-size:11px;opacity:.6}
+#scene{position:absolute;inset:0;display:none;background:#120c20}
+#scene.show{display:block}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto}
+.bang{position:absolute;right:12%;top:10%;font-family:var(--px);font-size:48px;color:var(--red);text-shadow:4px 4px 0 var(--cream);display:none;z-index:3}
+.dlg{position:absolute;left:12px;right:12px;bottom:56px;min-height:96px;background:rgba(46,35,71,.94);border:4px solid var(--cream);box-shadow:4px 4px 0 var(--shadow);padding:18px 12px 10px;z-index:2}
+.who{position:absolute;left:10px;top:-14px;background:var(--yellow);color:var(--ink);font-size:10px;padding:4px 6px;border:3px solid var(--cream)}
+#txt{font-size:18px;font-weight:700;line-height:1.5;min-height:28px}
+.more{position:absolute;right:10px;bottom:6px;color:var(--yellow);font-family:var(--px);font-size:10px;animation:blink 1s steps(2) infinite}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+/* 타이틀 */
+#title{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 38%,#4a2a6e 0,#1A1226 62%);z-index:2;cursor:pointer}
+#title.show{display:block}
+.rays{position:absolute;left:50%;top:30%;width:800px;height:800px;margin:-400px 0 0 -400px;background:repeating-conic-gradient(rgba(255,210,63,.13) 0 10deg,transparent 10deg 20deg);animation:spin 8s steps(24) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tt{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:44px;line-height:1.1;color:var(--yellow);text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--shadow)}
+.tt.slam{animation:slam .35s steps(5)}
+@keyframes slam{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:scale(1)}}
+.ten{position:absolute;left:0;right:0;top:calc(20% + 56px);text-align:center;font-size:12px;letter-spacing:2px}
+.tsub{position:absolute;left:0;right:0;top:calc(20% + 84px);text-align:center;font-size:13px;color:var(--water)}
+.tchars_unused{position:absolute;left:0;right:0;top:40%;display:flex;justify-content:center;gap:10px;padding:0 14px}
+.tchars img{width:44%;border:4px solid var(--cream);box-shadow:4px 4px 0 var(--shadow)}
+.tchars img:last-child{border-color:var(--water)}
+.start{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-size:14px;color:var(--yellow);animation:blink 1s steps(2) infinite;font-family:var(--px)}
+.drafttag{position:fixed;top:0;right:0;z-index:60;font-size:10px;background:var(--yellow);color:var(--ink);padding:2px 6px;font-family:var(--ko)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body class="scan">
+<div class="drafttag">DRAFT</div>
+<div id="app">
+
+<!-- 게이트 → 인트로 → 타이틀 -->
+<div id="gate">
+  <button class="skip hidden" id="skip">건너뛰기 ▶▶</button>
+  <button class="mutebtn gmute" id="gmute">SND ON</button>
+  <canvas class="coin" id="cCoin"></canvas>
+  <div class="insert" id="insert">INSERT RAMEN</div>
+  <div class="hint" id="hint">화면을 탭하면 소리가 나요</div>
+  <div id="scene">
+    <video id="vid" src="img/intro2_full.mp4" muted playsinline preload="auto"></video>
+    <div class="bang" id="bang">!</div>
+    <div class="dlg hidden" id="dlg"><div class="who" id="who">???</div><div id="txt"></div><span class="more" id="more">▼</span></div>
+  </div>
+  <div id="title">
+    <div class="rays"></div>
+    <div class="tt" id="tt">라면 워리어</div>
+    <div class="ten px">RAMEN WARRIOR</div>
+    <div class="tsub">물 높이 계산기</div>
+    <canvas id="cBowl" style="position:absolute;left:50%;top:44%;margin-left:-66px"></canvas>
+    <div class="start" id="start">PRESS START</div>
+  </div>
+  <div class="gcredit"><span id="crL">RAMEN 00/01</span><span>1 RAMEN = 1 BATTLE</span></div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<!-- 화면 1: 고르기 -->
+<div class="screen hidden" id="pick">
+  <div class="mq"><span>RAMEN WARRIOR</span><span class="lights"><i></i><i></i><i></i><i></i></span><button class="mutebtn" data-mute>SND ON</button></div>
+  <div class="body pickbody">
+    <div class="steps" id="steps"><i></i><i></i><i></i></div>
+    <div class="step" id="st1"><div class="card"><h3>1/3 · 장비: 냄비 고르기</h3><div class="potpick" id="pots"></div></div></div>
+    <div class="step hidden" id="st2"><div class="card"><h3>2/3 · 재료: 라면 고르기</h3>
+      <div class="car"><button class="chip arr" id="cPrev" aria-label="이전">◀</button><div class="track" id="track"></div><button class="chip arr" id="cNext" aria-label="다음">▶</button></div>
+      <div class="dots" id="cdots"></div>
+      <div class="hint2">옆으로 넘기고, 눌러서 고르세요</div>
+      <div id="customRow" class="hidden" style="margin-top:10px;font-size:12px">봉지 뒷면 물 양(1봉, ml)
+        <input id="customMl" type="number" inputmode="numeric" min="200" max="1000" step="10" value="550" style="width:100%;margin-top:6px;padding:10px;font:inherit;font-size:16px;background:var(--ink);color:var(--cream);border:3px solid var(--pot)">
+        <button class="btn" id="customOk" style="margin-top:10px;min-height:44px;font-size:14px">확인 ▶</button></div>
+    </div></div>
+    <div class="step hidden" id="st3"><div class="card"><h3>3/3 · 봉지 수</h3>
+      <div class="chosen" id="chosen"></div>
+      <div class="stepper" style="justify-content:center;margin:10px 0"><button class="chip" id="minus">−</button><div class="n" id="cnt">1</div><button class="chip" id="plus">+</button></div></div>
+      <button class="btn" id="go">물 얼마나? ▶</button></div>
+    <button class="btn sec" id="pback" style="margin-top:0">◀ 이전 단계</button>
+  </div>
+  <div class="credit"><span>LV.1 자취생</span><span>HP ♥♥♥</span></div>
+</div>
+
+<!-- 화면 2: 결과 -->
+<div class="screen hidden" id="result">
+  <div class="mq"><span>RAMEN WARRIOR</span><span class="lights"><i></i><i></i><i></i><i></i></span><button class="mutebtn" data-mute>SND ON</button></div>
+  <div class="tabs" id="rtabs"><button class="tab on" data-t="p1">검지</button><button class="tab" data-t="p2">타이머</button><button class="tab" data-t="p3">수돗물</button><button class="tab" data-t="p4">자세히</button></div>
+  <div class="alarmbar hidden" id="alarmBar"><span>⏰ 다 됐어요!</span><button class="btn" id="alarmOff" style="margin:0;min-height:40px;font-size:13px;width:auto;padding:0 12px;background:var(--green);color:var(--ink);box-shadow:none">✔ 확인 (알람 끄기)</button></div>
+  <div class="body">
+    <div class="tp" id="p1">
+    <div class="hs" id="hsCard">
+      <span class="stage">VICTORY!</span><small>★ BATTLE RECORD ★</small>
+      <div style="font-size:15px">냄비 바닥에서 검지로</div>
+      <div class="sec-big" id="fingBig">2<span>마디</span></div>
+      <div class="sub2" id="resSub"></div>
+      <div class="hstap hidden" id="hsTap"></div>
+      <button class="btn sec" id="goCal" style="margin:8px 0 0;min-height:40px;font-size:12px">📏 내 수도로 정확한 수치 재러 가기 ▶</button>
+      <div class="fighter"><img src="img/hero_2.webp" alt=""><img class="dead" src="img/monster_1.webp" alt=""></div>
+      <div class="appn">RAMEN WARRIOR · 물 높이 계산기</div>
+    </div>
+    <div class="pot-vis"><div class="water" id="water"></div><div class="noodle"></div><b id="potPct"></b></div>
+    
+    <button class="btn sec" id="back" style="margin-top:0">◀ 다시 고르기</button>
+    </div>
+    <div class="tp hidden" id="p2">
+    <button class="btn" id="boilBtn" style="background:var(--orange);color:var(--ink)">⏱ 끓이기 타이머 시작</button>
+    <div class="card" id="tbox">
+      <h3 id="tTitle">⏱ 끓이기 타이머</h3>
+      <div class="timer" id="tnum">4:30</div>
+      <div class="tadj"><button class="chip" id="tm">−30초</button><button class="chip" id="tp">+30초</button></div>
+      <div class="tlab" id="tlab">면 넣고 시작!</div>
+      
+    </div>
+    </div>
+    <div class="tp hidden" id="p3"><div class="card" id="tapbox">
+      <h3>수돗물 시간으로 맞추기</h3>
+      <ol class="howto">
+        <li>처음 한 번만: 아래 <b>내 수도 속도 재기</b>에서 컵을 고르고, 수도 틀면서 시작 → 가득 차면 멈춤</li>
+        <li>냄비를 수도 아래 두고 <b>🚰 수도 카운트다운 시작</b>을 누르면서 수도를 틀어</li>
+        <li>0초가 되면 잠그면 끝! (수도 세기는 잴 때랑 똑같이)</li>
+      </ol>
+      <div class="sec-big" id="secBig" style="font-size:36px">12<span>초</span></div>
+      <div class="warn" id="flowNote" style="margin:0 0 8px"></div>
+      <div class="pot-vis" style="height:110px"><div class="water" id="water2" style="height:0;transition:none"></div><div class="goal" id="goal2"></div><video id="fillVid" class="hidden" muted playsinline preload="auto" src="img/water-fill.mp4"></video><b id="pct2"></b></div>
+      <div class="timer" id="pourLive" style="font-size:34px;margin:4px 0">-</div>
+      <div class="pbar"><u id="pourBar"></u></div>
+      <button class="btn" id="pourBtn" style="font-size:14px">🚰 수도 카운트다운 시작</button>
+      <div class="warn" id="calSec" style="margin-top:10px">내 수도 속도 재기 (컵이 차는 시간)</div>
+      <div class="chips" id="cups" style="margin:6px 0"></div>
+      <div class="timer" id="calLive" style="font-size:34px;margin:4px 0">0.0초</div>
+      <div class="tadj" style="margin-top:6px"><button class="chip on" id="calBtn">시작</button><span id="calOut" style="font-size:12px;align-self:center"></span></div>
+    </div>
+    </div>
+    <div class="tp hidden" id="p4"><div class="card" id="detail" style="padding:6px 10px">
+      <div class="row2"><span>물 양</span><b id="ml"></b></div>
+      <div class="row2"><span>냄비 높이 대비</span><b id="pct"></b></div>
+      <div class="row2"><span>물 높이</span><b id="cm"></b></div>
+      <div class="warn" id="drain"></div>
+      <div class="warn" id="over"></div>
+      <div class="warn" id="est"></div>
+      <div class="warn">※ 봉지 뒷면 물 양과 다르면 봉지 기준을 따르세요</div>
+    </div>
+    <button class="btn sec" id="replay" style="margin-top:6px">인트로 다시 보기</button></div>
+  </div>
+  <div class="credit"><span>LV.1</span><span>RAMEN WARRIOR</span></div>
+</div>
+
+<!-- 하단 비고: 검색용 보조 설명 (화면에 보이는 텍스트, 숨김 키워드 아님) -->
+<footer class="guide" id="guide">
+  <h2>라면 물 양 · 수도 몇 초 · 봉지라면 물 맞추기</h2>
+  <section>
+    <h3>🍜 라면 물 양</h3>
+    <p>라면 물은 봉지 수에 정비례하지 않아. 농심 공식 블로그 기준 신라면은 1봉 550ml, 2봉 880ml, 3봉 1,400ml, 4봉 1,800ml (물이 많을수록 덜 증발해서). 이 앱은 다른 라면도 같은 비율로 계산해.</p>
+  </section>
+  <section>
+    <h3>🚰 수도 몇 초 틀면 될까</h3>
+    <p>수도 시간 = 물 양 ÷ 내 수도 속도(ml/초). 수도마다 속도가 달라서 "수돗물" 탭에서 종이컵이나 생수병이 차는 시간을 한 번 재 두면 그 다음부터 초 단위로 맞춰 줘. 안 재면 앱 기본값 120ml/초로 계산해(실측 전 가정값).</p>
+  </section>
+  <section>
+    <h3>📏 봉지라면 물 맞추기 (계량컵 없이)</h3>
+    <p>냄비 지름으로 물 높이를 계산해서 "냄비 바닥에서 검지 몇 마디"로 알려줘. 계량컵이 없는 자취방에서도 손가락이나 수도 시간으로 물을 맞출 수 있어.</p>
+  </section>
+  <section>
+    <h3>📋 제조사 공식 조리법 (1봉 기준)</h3>
+    <table>
+      <thead><tr><th>라면</th><th>물 양</th><th>조리 시간</th><th>출처</th></tr></thead>
+      <tbody>
+        <tr><td>신라면 (농심)</td><td>550ml</td><td>4분 30초</td><td><a href="https://blog.nongshim.com/385" rel="nofollow noopener" target="_blank">농심 공식 블로그</a></td></tr>
+        <tr><td>너구리 (농심)</td><td>550ml</td><td class="na">미확인</td><td><a href="https://blog.nongshim.com/1862" rel="nofollow noopener" target="_blank">농심 공식 블로그</a></td></tr>
+        <tr><td>진라면 · 삼양라면 · 안성탕면 · 열라면 · 참깨라면</td><td class="na">미확인</td><td class="na">미확인</td><td>봉지 뒷면 확인 중</td></tr>
+        <tr><td>짜파게티 · 불닭볶음면 (볶음면)</td><td class="na">미확인</td><td class="na">미확인</td><td>봉지 뒷면 확인 중</td></tr>
+      </tbody>
+    </table>
+    <p class="small">확인일 2026-11-28. 공식 출처에서 확인한 값만 적었어. 미확인 라면은 앱이 임시값으로 계산하니 봉지 뒷면 물 양이 다르면 봉지 기준을 따르거나 "기타(직접)"에 입력해 줘.</p>
+  </section>
+  <p class="small">라면 워리어 · 물 높이 계산기. 제품명은 각 제조사의 상표이며, 이 앱은 제조사와 관련 없는 개인 제작 도구야.</p>
+</footer>
+
+</div>
+
+<script>
+/* ===== 스프라이트 ===== */
+const PAL={'.':null,k:'#1A1226',w:'#FFF1D0',y:'#FFD23F',r:'#D92B2B',o:'#FF8A1F',b:'#3EC7F4',g:'#5BD16A',p:'#8C8FA8',d:'#5b5f7a'};
+function sprite(el,map,px){const h=map.length,w=map[0].length;el.width=w*px;el.height=h*px;const c=el.getContext('2d');map.forEach((row,y)=>[...row].forEach((ch,x)=>{const col=PAL[ch];if(col){c.fillStyle=col;c.fillRect(x*px,y*px,px,px)}}))}
+const COIN=["...kkkkkkkk...","..kyyyyyyyyk..",".kyywwyyyyyyk.","kyyyoooooyyyyk","kyyoyyyyyoyyyk","kyoyyoooyyoyyk","kyoyoyyyoyoyyk","kyoyoyyoyyoyyk","kyoyyoooyyoyyk","kyyoyyyyyoyyyk","kyyyoooooyyyyk",".kyyyyyyyyyyk.","..kyyyyyyyyk..","...kkkkkkkk..."];
+sprite(document.getElementById('cCoin'),COIN,6);
+
+/* ===== 사운드 (handoff sfx.js 그대로) ===== */
+let AC=null,muted=false;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,dur,type='square',vol=0.08,f2){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+t0+dur*0.8);g.gain.setValueAtTime(0.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+0.02)}
+const sfx={
+ insert(){if(muted)return;tone(300,0,.14,'triangle',.09,900);tone(520,.14,.1,'triangle',.09,1350);tone(240,.26,.08,'square',.06,160)},
+ start(){if(muted)return;[[587,0],[740,.08],[880,.16],[988,.24]].forEach(([f,t])=>tone(f,t,.1,'square',.07));tone(1319,.34,.55,'square',.06);tone(659,.34,.55,'triangle',.08)},
+ tap(){if(muted)return;tone(880,0,.05)},
+ alert(){if(muted)return;tone(1175,0,.07,'square',.07);tone(932,.08,.07,'square',.07);tone(1480,.16,.16,'square',.07)},
+ battle(){if(muted)return;[[330,0],[392,.09],[330,.18],[494,.27]].forEach(([f,t])=>tone(f,t,.09,'sawtooth',.05));tone(659,.38,.4,'square',.06,988)},
+ result(){if(muted)return;[[440,0],[554,.07],[659,.14],[880,.21]].forEach(([f,t])=>tone(f,t,.09,'square',.07))},
+ timerDone(){if(muted)return;[0,.15,.3].forEach(t=>tone(1047,t,.1,'square',.07))},
+ blip(ch,who){if(muted||/[\s.,!?…]/.test(ch))return;const base=who==='???'?760:(who==='SYSTEM'?420:560);tone(base+(ch.charCodeAt(0)%7)*38,0,.045,who==='???'?'triangle':'square',.04)}
+};
+document.querySelectorAll('[data-mute],#gmute').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();muted=!muted;document.querySelectorAll('[data-mute],#gmute').forEach(x=>x.textContent=muted?'SND OFF':'SND ON');if(!muted)sfx.tap()}));
+
+/* ===== 인트로 (intro2 영상 + 코드 오버레이, overlay.html 타임라인) ===== */
+const $=id=>document.getElementById(id);
+const gate=$('gate'),scene=$('scene'),vid=$('vid');
+const BOWL=["......................","...yyy.yy.yyy.yyy.....","..yooyyooyyoyyooyy....",".yyyyoyyyyyoyyyyyyy...","..rrr.ggg.rr.ggg.rrr..","..rrrrrrrrrrrrrrrrrr..",".kkkkkkkkkkkkkkkkkkkk.",".krrrrrrrrrrrrrrrrrrk.",".krwwrrrrrrrrrrrrwwrk.",".krrrrrrrrrrrrrrrrrrk.","..krrrrrrrrrrrrrrrrk..","...krrrrrrrrrrrrrrk...","....kkrrrrrrrrrrkk....",".....kkkkkkkkkkkk.....","......kk......kk......"];
+sprite($('cBowl'),BOWL,6);
+const L1={t0:.5,text:'일어나세요, 용사여...',who:'???',show:.3,hide:3.6},L2={t0:5.5,text:'라면 끓여야죠!',who:'???',show:5.35,hide:8.3};
+const CPS=.07,TALERT=7.95,TSPARK=5.05,TFLASH2=8.95,TTITLE=9.15;
+let raf=null,clock0=0,lastN=0,curL=null,stage=0,seen=false,timers=[];
+function flash(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function stopIntro(){cancelAnimationFrame(raf);raf=null;try{vid.pause()}catch(e){}}
+function showTitle(){stopIntro();scene.classList.remove('show');$('title').classList.add('show');$('skip').classList.add('hidden');stage=2;
+ $('tt').classList.remove('slam');void $('tt').offsetWidth;$('tt').classList.add('slam');flash()}
+function frame(){
+ const t=(performance.now()-clock0)/1000;
+ let L=(t>=L1.show&&t<L1.hide)?L1:(t>=L2.show&&t<L2.hide)?L2:null;
+ $('dlg').classList.toggle('hidden',!L);
+ if(L){if(L!==curL){curL=L;lastN=0;$('who').textContent=L.who}
+  const n=t<L.t0?0:Math.min(L.text.length,Math.floor((t-L.t0)/CPS)+1);
+  if(n!==lastN){$('txt').textContent=L.text.slice(0,n);if(n>lastN)sfx.blip(L.text[n-1],L.who);lastN=n}
+  $('more').style.opacity=(n===L.text.length&&Math.floor(t*2)%2===0)?1:0}
+ else curL=null;
+ const bang=$('bang');const on=t>=TALERT&&t<TALERT+.9;
+ if(on&&bang.dataset.on!=='1'){sfx.alert()}bang.dataset.on=on?'1':'';bang.style.display=on?'block':'none';
+ if(!frame.s&&t>=TSPARK){frame.s=1;flash();sfx.battle()}
+ if(t>=TFLASH2){showTitle();return}
+ raf=requestAnimationFrame(frame)}
+function playIntro(){stage=1;frame.s=0;sfx.insert();$('insert').classList.add('hidden');$('cCoin').classList.add('hidden');$('hint').classList.add('hidden');$('crL').textContent='RAMEN 01/01';
+ $('skip').classList.remove('hidden');scene.classList.add('show');
+ try{vid.currentTime=0;vid.play()}catch(e){}
+ clock0=performance.now();raf=requestAnimationFrame(frame)}
+$('skip').onclick=e=>{e.stopPropagation();showTitle()};
+gate.addEventListener('click',()=>{
+ if(stage===0)playIntro();
+ else if(stage===2){stage=3;sfx.start();$('start').textContent='GO!';try{localStorage.setItem('ramenSeen','1')}catch(e){};setTimeout(()=>{gate.classList.add('hidden');enter()},600)}
+});
+function resetIntro(){stopIntro();stage=0;gate.classList.remove('hidden');$('title').classList.remove('show');scene.classList.remove('show');$('insert').classList.remove('hidden');$('cCoin').classList.remove('hidden');$('hint').classList.remove('hidden');$('start').textContent='PRESS START';$('crL').textContent='RAMEN 00/01';$('dlg').classList.add('hidden');show(null)}
+
+/* ===== 계산 (기존 앱 로직) ===== */
+const SHIN={1:550,2:880,3:1400,4:1800};
+const RATIO={1:1,2:SHIN[2]/(SHIN[1]*2),3:SHIN[3]/(SHIN[1]*3),4:SHIN[4]/(SHIN[1]*4)};
+const BRANDS=[{id:'shin',name:'신라면',one:550,exact:true,boil:270},{id:'jin',name:'진라면',one:500,boil:270},{id:'sam',name:'삼양라면',one:500,boil:270},{id:'neo',name:'너구리',one:550,boil:300},{id:'ansung',name:'안성탕면',one:500,boil:270},{id:'yeol',name:'열라면',one:550,boil:270},{id:'cham',name:'참깨라면',one:550,boil:270},
+ {id:'jjapa',name:'짜파게티',one:600,boil:300,drain:'물 8숟갈만 남기고 따라 버린 뒤 스프 넣고 볶아.'},{id:'buldak',name:'불닭볶음면',one:600,boil:300,drain:'물 8숟갈만 남기고 따라 버린 뒤 소스 넣고 볶아.'},{id:'custom',name:'기타(직접)',one:550,boil:270,custom:true}];
+const POTS=[{id:'p16',name:'편수 16cm',d:16,depth:8,note:'1봉용'},{id:'p18',name:'양은 18cm',d:18,depth:8.5,note:'1~2봉'},{id:'p20',name:'양은 20cm',d:20,depth:9,note:'2~3봉'},{id:'p22',name:'양은 22cm',d:22,depth:9.5,note:'3~4봉'}];
+const DEFAULT_FLOW=120,FINGER_CM=2;
+let pot=POTS[2],brand=BRANDS[0],bags=1,customMl=550;
+const st=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function save(){st('rwState',JSON.stringify({pot:pot.id,brand:brand.id,bags,customMl}))}
+function load(){try{const s=JSON.parse(st('rwState')||'null');if(!s)return;pot=POTS.find(p=>p.id===s.pot)||pot;brand=BRANDS.find(b=>b.id===s.brand)||brand;if([1,2,3,4].includes(s.bags))bags=s.bags;if(s.customMl>=200&&s.customMl<=1000){customMl=s.customMl;$('customMl').value=customMl}}catch(e){}}
+function totalMl(){if(brand.id==='shin')return SHIN[bags];const one=brand.custom?customMl:brand.one;return Math.round(one*bags*RATIO[bags]/10)*10}
+function flow(){return +st('rwFlow')||0}
+
+/* ===== 화면 ===== */
+function cleanupAll(){try{stopAlarm();stopPour();stopBoil();unlockScr();clearInterval(calI);calT0=0}catch(e){}}
+window.addEventListener('pagehide',cleanupAll);
+function show(w){cleanupAll();['pick','result'].forEach(id=>$(id).classList.toggle('hidden',id!==w));window.scrollTo(0,0)}
+function enter(){show('pick');setStep(1)}
+let pstep=1,dragMoved=0;
+function setStep(n){pstep=n;[1,2,3].forEach(i=>$('st'+i).classList.toggle('hidden',i!==n));$('steps').querySelectorAll('i').forEach((e,i)=>e.classList.toggle('on',i<n));$('pback').classList.toggle('hidden',n===1);
+ if(n===2){const i=BRANDS.indexOf(brand);const t=$('track');requestAnimationFrame(()=>{t.scrollLeft=i*t.clientWidth;cdots()})}
+ if(n===3)$('chosen').textContent=`${pot.name} · ${brand.name}`+(brand.custom?` (${customMl}ml)`:'');window.scrollTo(0,0)}
+function buildPick(){
+ $('pots').innerHTML=POTS.map(p=>`<button class="chip" data-id="${p.id}"><img src="img/pot.jpg" alt="" style="height:${40+(p.d-16)*4}px"><b>${p.name}</b><small>${p.note}</small></button>`).join('');
+ $('pots').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{pot=POTS.find(p=>p.id===c.dataset.id);sync();sfx.tap();setStep(2)});
+ $('track').innerHTML=BRANDS.map(b=>`<div class="rc" data-id="${b.id}"><b>${b.name}</b><small>${b.custom?'봉지 뒷면 물 양 직접 입력':b.drain?'볶음면 · 삶는 물 기준':'국물 라면'}</small></div>`).join('');
+ $('cdots').innerHTML=BRANDS.map(()=>'<i></i>').join('');
+ const t=$('track');
+ t.querySelectorAll('.rc').forEach(c=>c.onclick=()=>{if(dragMoved>5)return;brand=BRANDS.find(b=>b.id===c.dataset.id);sync();sfx.tap();if(brand.custom){$('customRow').classList.remove('hidden')}else setStep(3)});
+ const go=d=>{const i=Math.max(0,Math.min(BRANDS.length-1,Math.round(t.scrollLeft/t.clientWidth)+d));t.scrollTo({left:i*t.clientWidth,behavior:'smooth'});sfx.tap()};
+ $('cPrev').onclick=()=>go(-1);$('cNext').onclick=()=>go(1);
+ t.addEventListener('scroll',cdots);
+ let down=false,x0=0,sl0=0;
+ t.addEventListener('mousedown',e=>{down=true;x0=e.clientX;sl0=t.scrollLeft;dragMoved=0;t.classList.add('drag')});
+ window.addEventListener('mousemove',e=>{if(!down)return;dragMoved=Math.abs(e.clientX-x0);t.scrollLeft=sl0-(e.clientX-x0)});
+ window.addEventListener('mouseup',()=>{if(!down)return;down=false;t.classList.remove('drag');const i=Math.round(t.scrollLeft/t.clientWidth);t.scrollTo({left:i*t.clientWidth,behavior:'smooth'});setTimeout(()=>dragMoved=0,0)});
+ $('customOk').onclick=()=>{sfx.tap();setStep(3)};
+ $('pback').onclick=()=>{sfx.tap();setStep(Math.max(1,pstep-1))};
+}
+function cdots(){const t=$('track');const i=Math.round(t.scrollLeft/(t.clientWidth||1));$('cdots').querySelectorAll('i').forEach((e,j)=>e.classList.toggle('on',j===i))}
+function sync(){
+ $('pots').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id===pot.id));
+ $('track').querySelectorAll('.rc').forEach(c=>c.classList.toggle('on',c.dataset.id===brand.id));
+ $('cnt').textContent=bags;save()}
+$('customMl').oninput=e=>{const v=+e.target.value;if(v>=200&&v<=1000){customMl=v;save()}};
+$('plus').onclick=()=>{bags=Math.min(4,bags+1);sync();sfx.tap()};
+$('minus').onclick=()=>{bags=Math.max(1,bags-1);sync();sfx.tap()};
+
+let pourSec=0,boilSec=270;
+function renderResult(){
+ const ml=totalMl(),r=pot.d/2,h=ml/(Math.PI*r*r),frac=Math.min(h/pot.depth,1),f=flow(),sec=Math.max(1,Math.round(ml/(f||DEFAULT_FLOW)));
+ const marks=Math.round(h/FINGER_CM*2)/2;
+ pourSec=sec;boilSec=brand.boil;pFrac=frac;
+ $('fingBig').innerHTML=marks+'<span>마디</span>';
+ $('resSub').textContent=`${ml} ml · ${brand.name} ${bags}봉 · ${pot.d}cm 냄비`+(marks>3?' · 눈대중이 나아요':'');
+ $('ml').textContent=ml+' ml';$('pct').textContent='약 '+Math.round(frac*100)+'%';$('cm').textContent=h.toFixed(1)+' cm';
+ $('potPct').textContent=Math.round(frac*100)+'%';$('water').style.height=Math.round(frac*100)+'%';
+ $('secBig').innerHTML=sec+'<span>초</span>';
+ $('hsTap').textContent='🚰 수도 '+sec+'초 · 내 수도 초당 '+f+'ml';$('hsTap').classList.toggle('hidden',!f);
+ $('flowNote').textContent=f?`내 수도 기준 (초당 ${f}ml)`:'평균 120ml/초 기준이에요. 내 수도를 재보면 더 정확해요.';
+ $('drain').textContent=brand.drain?'면 다 익으면 '+brand.drain:'';
+ $('over').textContent=h>pot.depth*0.8?'냄비가 작아요. 끓으면 넘쳐요. 더 큰 냄비로 바꿔 보세요.':'';
+ $('est').textContent=(!brand.exact&&bags>1)||brand.custom?'※ 이 라면의 2봉 이상 물 양은 추정값이에요.':'';
+ stopAlarm();stopPour();stopBoil();resetBoil();pourReset();$('calLive').textContent='0.0초';clearInterval(calI);calT0=0;$('calBtn').textContent='시작';$('calOut').textContent='';sfx.result()}
+function setTab(t){document.querySelectorAll('#rtabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['p1','p2','p3','p4'].forEach(id=>$(id).classList.toggle('hidden',id!==t));window.scrollTo(0,0)}
+document.querySelectorAll('#rtabs .tab').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);sfx.tap()});
+const CUPS=[{id:'paper',name:'종이컵',ml:180},{id:'b500',name:'생수병 500ml',ml:500},{id:'b1000',name:'생수병 1L',ml:1000},{id:'b2000',name:'생수병 2L',ml:2000}];
+let cup=CUPS.find(c=>c.id===st('rwCup'))||CUPS[0];
+function cupLabel(){return cup.name+(cup.id==='paper'?'(180ml)':'')}
+function buildCups(){$('cups').innerHTML=CUPS.map(c=>`<button class="chip${c.id===cup.id?' on':''}" data-id="${c.id}">${c.name}</button>`).join('');
+ $('cups').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(calT0)return;cup=CUPS.find(c=>c.id===b.dataset.id);st('rwCup',cup.id);buildCups();sfx.tap()})}
+let calT0=0,calI=null;
+buildCups();
+$('calBtn').onclick=()=>{if(!calT0){calT0=performance.now();$('calBtn').textContent='멈춤';$('calOut').textContent=cupLabel()+' · 가득 차면 멈춤';
+  clearInterval(calI);calI=setInterval(()=>{$('calLive').textContent=((performance.now()-calT0)/1000).toFixed(1)+'초'},50);return}
+ const s=(performance.now()-calT0)/1000;calT0=0;clearInterval(calI);$('calLive').textContent=s.toFixed(1)+'초';$('calBtn').textContent='다시 재기';
+ if(s<.7||s>(cup.ml>=1000?240:120)){$('calOut').textContent='시간이 이상해요. 다시 재 주세요.';return}
+ const fl=Math.round(cup.ml/s);st('rwFlow',String(fl));renderResult();setTab('p3');$('calLive').textContent=s.toFixed(1)+'초';$('calOut').textContent='초당 '+fl+'ml 저장!'};
+$('goCal').onclick=()=>{setTab('p3');sfx.tap();const e=$('calSec');requestAnimationFrame(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('flashy');void e.offsetWidth;e.classList.add('flashy')})};
+$('go').onclick=()=>{show('result');setTab('p1');renderResult()};
+$('back').onclick=()=>{stopAlarm();unlockScr();stopPour();stopBoil();show('pick');setStep(3);sfx.tap()};
+$('replay').onclick=resetIntro;
+
+/* 타이머: 수도 카운트다운 / 끓이기 */
+let pt=null,bt=null,bEnd=0;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function stopPour(){clearInterval(pt);pt=null;$('pourBtn').textContent='🚰 수도 카운트다운 시작'}
+function stopBoil(){clearInterval(bt);bt=null;$('boilBtn').textContent='⏱ 끓이기 타이머 시작'}
+function resetBoil(){$('tnum').textContent=fmt(boilSec);$('tnum').className='timer';$('tlab').textContent='면 넣고 시작!';$('tTitle').textContent='⏱ 끓이기 타이머'}
+/* 알람: 끝나면 확인 누를 때까지 소리+진동 반복, 화면 켜짐 유지 */
+let alarmI=null,wl=null;
+async function lockScr(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
+function unlockScr(){try{wl&&wl.release()}catch(e){}wl=null}
+document.addEventListener('visibilitychange',()=>{if((bt||pt)&&document.visibilityState==='visible')lockScr()});
+function ring(){sfx.timerDone();try{navigator.vibrate&&navigator.vibrate([400,150,400,150,600])}catch(e){}}
+function startAlarm(tab){if(tab)setTab(tab);stopAlarm();ring();alarmI=setInterval(ring,2500);$('alarmBar').classList.remove('hidden');unlockScr();
+ const t0=document.title;startAlarm.t0=t0;let f=0;startAlarm.ti=setInterval(()=>{document.title=(f++%2?'⏰ ':'🍜 ')+'다 됐어요!'},800)}
+function stopAlarm(){clearInterval(alarmI);alarmI=null;clearInterval(startAlarm.ti);if(startAlarm.t0)document.title=startAlarm.t0;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('alarmBar').classList.add('hidden')}
+$('alarmOff').onclick=()=>{stopAlarm();sfx.tap()};
+let pFrac=0;
+/* 물 차오르는 영상 슬롯: img/water-fill.mp4 가 있으면 영상 프레임을 진행률에 맞춰 이동(스크러빙), 없으면 코드 효과 */
+const fv=$('fillVid');let fvOK=false;
+fv.addEventListener('loadeddata',()=>{fvOK=true;fv.classList.remove('hidden');$('water2').classList.add('hidden');$('goal2').classList.add('hidden')});
+fv.addEventListener('error',()=>{fvOK=false});
+function setPourWater(k){if(fvOK&&fv.duration){try{fv.currentTime=Math.min(fv.duration-0.01,fv.duration*k)}catch(e){}return}const w=$('water2');w.style.height=(pFrac*100*k)+'%'}
+function pourReset(){$('goal2').style.bottom=(pFrac*100)+'%';$('pct2').textContent='목표 '+Math.round(pFrac*100)+'%';setPourWater(0);$('pourLive').textContent=pourSec.toFixed(1)+'초';$('pourLive').className='timer';$('pourBar').style.width='0'}
+$('pourBtn').onclick=()=>{
+ if(pt){stopPour();pourReset();return}
+ ac();lockScr();$('pourBtn').textContent='■ 멈춤';
+ const total=pourSec*1000,end=performance.now()+total;$('pourLive').className='timer';
+ const tick=()=>{const ms=end-performance.now();
+  if(ms>0){$('pourLive').textContent=(ms/1000).toFixed(1)+'초';$('pourBar').style.width=(100-ms/total*100)+'%';setPourWater(1-ms/total);return}
+  stopPour();setPourWater(1);$('pourBar').style.width='100%';$('pourLive').textContent='수도 잠가!';$('pourLive').className='timer done';startAlarm('p3')};
+ tick();pt=setInterval(tick,50)};
+$('boilBtn').onclick=()=>{
+ if(alarmI){stopAlarm();resetBoil();return}
+ if(bt){stopBoil();resetBoil();unlockScr();return}
+ ac();lockScr();stopPour();pourReset();$('tTitle').textContent='⏱ 끓이기 타이머';$('tnum').className='timer';$('tlab').textContent='보글보글 끓이는 중';
+ bEnd=performance.now()+boilSec*1000;$('boilBtn').textContent='■ 멈춤';
+ const tick=()=>{const left=Math.ceil((bEnd-performance.now())/1000);if(left>0){$('tnum').textContent=fmt(left);return}
+  stopBoil();$('tnum').textContent='완성! 불 꺼요';$('tnum').className='timer done';startAlarm('p2')};
+ tick();bt=setInterval(tick,200)};
+$('tm').onclick=()=>{boilSec=Math.max(30,boilSec-30);if(bt)bEnd-=30000;else $('tnum').textContent=fmt(boilSec);sfx.tap()};
+$('tp').onclick=()=>{boilSec+=30;if(bt)bEnd+=30000;else $('tnum').textContent=fmt(boilSec);sfx.tap()};
+
+/* 시작 */
+buildPick();load();sync();
+seen=st('ramenSeen')==='1';
+
+</script>
+</body>
+</html>
