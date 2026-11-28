@@ -224,6 +224,8 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
       <div class="sec-big" id="fingBig">2<span>마디</span></div>
       <div class="sub2" id="resSub"></div>
       <div class="hstap hidden" id="hsTap"></div>
+      <div class="timer hidden" id="qLive" style="font-size:30px;margin:8px 0 2px">-</div>
+      <button class="btn" id="qBtn" style="margin:8px 0 0;min-height:44px;font-size:14px;background:var(--water);color:var(--ink)">🚰 여기서 바로 수도 카운트다운</button>
       <button class="btn sec" id="goCal" style="margin:8px 0 0;min-height:40px;font-size:12px">📏 내 수도로 정확한 수치 재러 가기 ▶</button>
       <div class="fighter"><img src="img/hero_2.webp" alt=""><img class="dead" src="img/monster_1.webp" alt=""></div>
       <div class="appn">RAMEN WARRIOR · 물 높이 계산기</div>
@@ -459,7 +461,7 @@ $('replay').onclick=resetIntro;
 /* 타이머: 수도 카운트다운 / 끓이기 */
 let pt=null,bt=null,bEnd=0;
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function stopPour(){clearInterval(pt);pt=null;$('pourBtn').textContent='🚰 수도 카운트다운 시작'}
+function stopPour(){clearInterval(pt);pt=null;$('pourBtn').textContent='🚰 수도 카운트다운 시작';$('qBtn').textContent='🚰 여기서 바로 수도 카운트다운'}
 function stopBoil(){clearInterval(bt);bt=null;$('boilBtn').textContent='⏱ 끓이기 타이머 시작'}
 function resetBoil(){$('tnum').textContent=fmt(boilSec);$('tnum').className='timer';$('tlab').textContent='면 넣고 시작!';$('tTitle').textContent='⏱ 끓이기 타이머'}
 /* 알람: 끝나면 확인 누를 때까지 소리+진동 반복, 화면 켜짐 유지 */
@@ -478,15 +480,18 @@ const fv=$('fillVid');let fvOK=false;
 fv.addEventListener('loadeddata',()=>{fvOK=true;fv.classList.remove('hidden');$('water2').classList.add('hidden');$('goal2').classList.add('hidden')});
 fv.addEventListener('error',()=>{fvOK=false});
 function setPourWater(k){if(fvOK&&fv.duration){try{fv.currentTime=Math.min(fv.duration-0.01,fv.duration*k)}catch(e){}return}const w=$('water2');w.style.height=(pFrac*100*k)+'%'}
-function pourReset(){$('goal2').style.bottom=(pFrac*100)+'%';$('pct2').textContent='목표 '+Math.round(pFrac*100)+'%';setPourWater(0);$('pourLive').textContent=pourSec.toFixed(1)+'초';$('pourLive').className='timer';$('pourBar').style.width='0'}
-$('pourBtn').onclick=()=>{
+function pourReset(){$('goal2').style.bottom=(pFrac*100)+'%';$('pct2').textContent='목표 '+Math.round(pFrac*100)+'%';setPourWater(0);$('pourLive').textContent=pourSec.toFixed(1)+'초';$('pourLive').className='timer';$('pourBar').style.width='0';$('qLive').classList.add('hidden');$('qLive').className='timer hidden'}
+/* 수도 카운트다운: 수돗물 탭(p3)과 검지 탭(p1) 버튼이 같은 타이머를 공유, 알람은 시작한 탭에서 */
+function pourToggle(tab){
  if(pt){stopPour();pourReset();return}
- ac();lockScr();$('pourBtn').textContent='■ 멈춤';
- const total=pourSec*1000,end=performance.now()+total;$('pourLive').className='timer';
+ ac();lockScr();$('pourBtn').textContent='■ 멈춤';$('qBtn').textContent='■ 멈춤';
+ const total=pourSec*1000,end=performance.now()+total;$('pourLive').className='timer';$('qLive').className='timer';
  const tick=()=>{const ms=end-performance.now();
-  if(ms>0){$('pourLive').textContent=(ms/1000).toFixed(1)+'초';$('pourBar').style.width=(100-ms/total*100)+'%';setPourWater(1-ms/total);return}
-  stopPour();setPourWater(1);$('pourBar').style.width='100%';$('pourLive').textContent='수도 잠가!';$('pourLive').className='timer done';startAlarm('p3')};
- tick();pt=setInterval(tick,50)};
+  if(ms>0){const t=(ms/1000).toFixed(1)+'초';$('pourLive').textContent=t;$('qLive').textContent=t;$('pourBar').style.width=(100-ms/total*100)+'%';setPourWater(1-ms/total);return}
+  stopPour();setPourWater(1);$('pourBar').style.width='100%';$('pourLive').textContent='수도 잠가!';$('pourLive').className='timer done';$('qLive').textContent='수도 잠가!';$('qLive').className='timer done';startAlarm(tab)};
+ tick();pt=setInterval(tick,50)}
+$('pourBtn').onclick=()=>pourToggle('p3');
+$('qBtn').onclick=()=>pourToggle('p1');
 $('boilBtn').onclick=()=>{
  if(alarmI){stopAlarm();resetBoil();return}
  if(bt){stopBoil();resetBoil();unlockScr();return}
