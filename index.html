@@ -317,7 +317,11 @@ sprite(document.getElementById('cCoin'),COIN,6);
 
 /* ===== 사운드 (handoff sfx.js 그대로) ===== */
 let AC=null,muted=false;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}
+function ac(){if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const C=window.AudioContext||window.webkitAudioContext;AC=new C()}if(AC.state!=='running'){try{AC.resume()}catch(e){}}return AC}
+/* 모바일(iOS 등) 소리 잠금 해제: 첫 터치에 무음 버퍼 재생, 화면 복귀·중단(interrupted) 후 재개 */
+function unlockAudio(){try{const a=ac(),b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running'){try{AC.resume()}catch(e){}}});
 function tone(f,t0,dur,type='square',vol=0.08,f2){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.linearRampToValueAtTime(f2,a.currentTime+t0+dur*0.8);g.gain.setValueAtTime(0.0001,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+t0+0.005);g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+t0+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+0.02)}
 const sfx={
  insert(){if(muted)return;tone(300,0,.14,'triangle',.09,900);tone(520,.14,.1,'triangle',.09,1350);tone(240,.26,.08,'square',.06,160)},
