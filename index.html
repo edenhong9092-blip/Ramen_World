@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>라면 물 양 계산기 · 수도 몇 초면 딱 맞는 라면 물 | 라면 워리어</title>
-<meta name="description" content="냄비와 라면을 고르면 물 양(ml)과 수도 몇 초 틀면 되는지 알려주는 라면 물 높이 계산기. 신라면·진라면·너구리·짜파게티·불닭볶음면 등 제조사 공식 조리법(물 양, 조리 시간) 기준.">
+<title>라면 물 양 계산기 · 라면물양계산 · 수도 몇 초 | 라면 워리어</title>
+<meta name="description" content="라면 물 양 계산기: 냄비와 라면을 고르면 물 양(ml)과 수도 몇 초 틀면 되는지 알려줘요. 신라면·진라면·너구리·짜파게티·불닭볶음면 라면 1~4봉 물 양 표와 조리 시간 정리.">
+<meta name="keywords" content="라면 물 양 계산기, 라면물양계산, 라면 물 양, 라면 물 맞추기, 라면 물 높이, 라면 수도 몇 초, 신라면 물 양">
 <!-- TODO(도메인 생기면): https://edenhong9092-blip.github.io/Ramen_World/ 을 새 도메인으로 교체 (canonical, og:url, JSON-LD, sitemap.xml, robots.txt 전부) -->
 <link rel="canonical" href="https://edenhong9092-blip.github.io/Ramen_World/">
 <meta property="og:type" content="website">
@@ -122,6 +123,7 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 .alarmbar.hidden{display:none}
 .opt{width:100%;margin-bottom:12px;text-align:center}
 .guide{padding:18px 14px calc(70px + env(safe-area-inset-bottom));border-top:4px dashed var(--pot);font-size:12px;line-height:1.7;color:var(--cream)}
+.guide h1{font-size:14px;color:var(--yellow);margin-bottom:8px}
 .guide h2{font-size:13px;color:var(--yellow);margin-bottom:10px}
 .guide h3{font-size:12px;color:var(--water);margin:12px 0 4px}
 .guide p{opacity:.9}.guide .small{font-size:11px;opacity:.7;margin-top:8px}
@@ -194,6 +196,7 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 </style>
 </head>
 <body class="scan">
+<noscript><p style="padding:12px">라면 물 양 계산기는 자바스크립트가 필요해요. 아래 라면별 물 양 표를 참고하세요.</p></noscript>
 
 <div id="app">
 
@@ -324,7 +327,8 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 
 <!-- 하단 비고: 검색용 보조 설명 (화면에 보이는 텍스트, 숨김 키워드 아님) -->
 <footer class="guide" id="guide">
-  <h2>라면 물 양 · 수도 몇 초 · 봉지라면 물 맞추기</h2>
+  <h1>라면 물 양 계산기 · 수도 몇 초 · 봉지라면 물 맞추기</h1>
+  <p>라면 워리어는 냄비와 라면을 고르면 <strong>라면 물 양(ml)</strong>, 냄비 속 물 높이, 수도를 몇 초 틀면 되는지 알려주는 무료 <strong>라면 물 양 계산기</strong>야. 계량컵 없는 자취방에서도 물을 딱 맞출 수 있어.</p>
   <section>
     <h3>🍜 라면 물 양</h3>
     <p>라면 물은 봉지 수에 정비례하지 않아. 농심 공식 블로그 기준 신라면은 1봉 550ml, 2봉 880ml, 3봉 1,400ml, 4봉 1,800ml (물이 많을수록 덜 증발해서). 이 앱은 다른 라면도 같은 비율로 계산해.</p>
@@ -338,15 +342,31 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
     <p>냄비 지름으로 물 높이를 계산해서 "냄비 바닥에서 검지 몇 마디"로 알려줘. 계량컵이 없는 자취방에서도 손가락이나 수도 시간으로 물을 맞출 수 있어.</p>
   </section>
   <section>
-    <h3>📋 제조사 공식 조리법 (1봉 기준)</h3>
+    <h2>📋 라면별 물 양 표 (1~4봉)</h2>
     <table>
-      <thead><tr><th>라면</th><th>물 양</th><th>조리 시간</th><th>출처</th></tr></thead>
+      <thead><tr><th>라면</th><th>1봉</th><th>2봉</th><th>3봉</th><th>4봉</th><th>조리 시간</th></tr></thead>
       <tbody>
-        <tr><td>신라면 (농심)</td><td>550ml</td><td>4분 30초</td><td><a href="https://blog.nongshim.com/385" rel="nofollow noopener" target="_blank">농심 공식 블로그</a></td></tr>
-        <tr><td>너구리 (농심)</td><td>550ml</td><td>-</td><td><a href="https://blog.nongshim.com/1862" rel="nofollow noopener" target="_blank">농심 공식 블로그</a></td></tr>
+        <tr><td>신라면</td><td>550ml</td><td>880ml</td><td>1,400ml</td><td>1,800ml</td><td>4분 30초</td></tr>
+        <tr><td>진라면</td><td>550ml</td><td>880ml</td><td>1,400ml</td><td>1,800ml</td><td>4분</td></tr>
+        <tr><td>삼양라면</td><td>550ml</td><td>880ml</td><td>1,400ml</td><td>1,800ml</td><td>4분</td></tr>
+        <tr><td>너구리</td><td>550ml</td><td>880ml</td><td>1,400ml</td><td>1,800ml</td><td>5분</td></tr>
+        <tr><td>안성탕면</td><td>550ml</td><td>880ml</td><td>1,400ml</td><td>1,800ml</td><td>4분 30초</td></tr>
+        <tr><td>열라면</td><td>500ml</td><td>800ml</td><td>1,270ml</td><td>1,640ml</td><td>4분</td></tr>
+        <tr><td>참깨라면</td><td>500ml</td><td>800ml</td><td>1,270ml</td><td>1,640ml</td><td>4분</td></tr>
+        <tr><td>짜파게티</td><td>600ml</td><td>960ml</td><td>1,530ml</td><td>1,960ml</td><td>5분</td></tr>
+        <tr><td>불닭볶음면</td><td>600ml</td><td>960ml</td><td>1,530ml</td><td>1,960ml</td><td>5분</td></tr>
       </tbody>
     </table>
-    <p class="small">확인일 2026-11-28. 표의 값은 공식 출처에서 확인한 값이야. 앱의 나머지 라면은 블로그 등에 정리된 봉지 뒷면 조리법 기준이고, 화면에 따로 표시해 뒀어.</p>
+    <p class="small">1봉 기준 물 양은 제조사 봉지 뒷면 조리법이고, 2~4봉은 신라면 공식 비율(880 · 1,400 · 1,800ml)을 같이 적용한 값이야. 신라면(<a href="https://blog.nongshim.com/385" rel="nofollow noopener" target="_blank">농심 공식 블로그</a>)과 너구리(<a href="https://blog.nongshim.com/1862" rel="nofollow noopener" target="_blank">농심 공식 블로그</a>)는 공식 출처에서 확인했고, 나머지는 블로그 등에 정리된 값이라 봉지 뒷면을 한 번 더 확인해 줘. 확인일 2026-11-28.</p>
+  </section>
+  <section>
+    <h2>자주 묻는 질문</h2>
+    <h3>라면 2개 끓일 때 물 양은?</h3>
+    <p>농심 공식 블로그 기준 신라면 2개는 880ml, 3개 1,400ml, 4개 1,800ml야. 1개 550ml의 단순 배수가 아니야.</p>
+    <h3>라면 물 수도 몇 초 틀면 돼?</h3>
+    <p>물 양을 내 수도 속도(ml/초)로 나눈 값이야. 앱의 수돗물 탭에서 컵이 차는 시간을 한 번 재면 초 단위로 알려줘.</p>
+    <h3>계량컵 없이 봉지라면 물 맞추는 법은?</h3>
+    <p>냄비 지름으로 물 높이를 계산해서 냄비 바닥에서 검지 몇 마디인지 알려줘.</p>
   </section>
   <p class="small">라면 워리어 · 물 높이 계산기. 제품명은 각 제조사의 상표이며, 이 앱은 제조사와 관련 없는 개인 제작 도구야.</p>
 </footer>
