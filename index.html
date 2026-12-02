@@ -116,6 +116,19 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 .guide th{background:var(--panel);color:var(--yellow)}
 .guide .na{color:var(--pot)}.guide a{color:var(--water)}
 .howto{font-size:12px;line-height:1.6;margin:0 0 10px;padding-left:18px}.howto li{margin-bottom:4px}.howto b{color:var(--yellow)}
+/* 수돗물 탭: 1단계(속도 재기)와 2단계(카운트다운)를 확실히 구분 */
+.calcard{background:#1d1530;border:4px dashed var(--yellow);box-shadow:none;padding:12px 10px 10px;position:relative;margin-top:10px}
+.stepTag{display:inline-block;font-family:var(--px);font-size:9px;line-height:1;background:var(--yellow);color:var(--ink);padding:5px 7px;margin:0 6px 0 0;vertical-align:middle}
+.calcard .stepTag{position:absolute;top:-13px;left:8px;box-shadow:3px 3px 0 var(--shadow)}
+.calcard h3{margin-top:4px;padding-right:64px}
+.calcard .sw{font-family:var(--px);font-size:22px;text-align:center;color:var(--cream);text-shadow:2px 2px 0 var(--shadow);margin:10px 0 4px}
+.calcard .swlab{font-size:11px;text-align:center;opacity:.75}
+.calClose{position:absolute;top:6px;right:6px;font-family:var(--ko);font-size:12px;color:var(--cream);background:var(--ink);border:3px solid var(--pot);padding:4px 8px;min-height:32px;cursor:pointer}
+.stepDiv{display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:11px;color:var(--pot);font-weight:700}
+.stepDiv::before,.stepDiv::after{content:"";flex:1;border-top:3px dashed var(--pot)}
+.tapcard{border-color:var(--water);box-shadow:4px 4px 0 var(--shadow),0 0 0 2px var(--ink) inset}
+.tapcard h3{color:var(--water)}
+.saved{background:var(--green)!important;color:var(--ink)!important;padding:6px 8px;font-weight:700}
 .flashy{animation:flashy .4s steps(2) 3}@keyframes flashy{50%{background:var(--yellow);color:var(--ink)}}
 .warn{font-size:11px;color:var(--yellow);margin-top:8px;line-height:1.5}
 .link{background:none;border:0;color:var(--yellow);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:32px}
@@ -245,17 +258,21 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
       
     </div>
     </div>
-    <div class="tp hidden" id="p3">    <div class="card hidden" id="calBox" style="border-color:var(--yellow)">
-      <h3>1단계 · 처음 한 번만 설정</h3>
-      <div class="warn" id="calSec" style="margin:0 0 6px">내 수도 속도 재기 (컵이 차는 시간). 한 번 재면 저장돼서 다음부터는 이 칸이 사라져요.</div>
+    <div class="tp hidden" id="p3">    <div class="card calcard hidden" id="calBox">
+      <span class="stepTag">STEP 1</span>
+      <button class="calClose hidden" id="calClose">✕ 닫기</button>
+      <h3 id="calTitle">📏 내 수도 속도 재기 · 처음 한 번만</h3>
+      <div class="warn" id="calSec" style="margin:0 0 6px">컵을 고르고 수도를 틀면서 시작 → 컵이 가득 차면 멈춤. 한 번 재면 저장돼서 다음부터는 이 칸이 안 보여요.</div>
       <div class="chips" id="cups" style="margin:6px 0"></div>
-      <div class="timer" id="calLive" style="font-size:34px;margin:4px 0">0.00초</div>
-      <div class="tadj" style="margin-top:6px"><button class="chip on" id="calBtn">시작</button><span id="calOut" style="font-size:12px;align-self:center"></span></div>
+      <div class="sw" id="calLive">0.00초</div>
+      <div class="swlab">컵이 차는 시간 (스톱워치)</div>
+      <div class="tadj" style="margin-top:8px"><button class="chip on" id="calBtn">시작</button><span id="calOut" style="font-size:12px;align-self:center"></span></div>
     </div>
-    <div class="card" id="tapbox">
-      <h3 id="tapTitle">수돗물 시간으로 맞추기</h3>
+    <div class="stepDiv hidden" id="stepDiv">▼ 다 재면 아래 STEP 2 ▼</div>
+    <div class="card tapcard" id="tapbox">
+      <h3 id="tapTitle"><span class="stepTag hidden" id="tapTag">STEP 2</span>🚰 수돗물 시간으로 맞추기</h3>
       <ol class="howto">
-        <li id="howCal">먼저 위 <b>1단계</b>에서 내 수도 속도를 한 번만 재 두세요 (컵이 차면 멈춤)</li>
+        <li id="howCal">먼저 위 <b>STEP 1</b>에서 내 수도 속도를 한 번만 재 두세요</li>
         <li>냄비를 수도 아래 두고 <b>🚰 수도 카운트다운 시작</b>을 누르면서 수도를 틀어</li>
         <li>0초가 되면 잠그면 끝! (수도 세기는 잴 때랑 똑같이)</li>
       </ol>
@@ -453,12 +470,12 @@ function renderResult(){
  $('potPct').textContent=Math.round(frac*100)+'%';$('water').style.height=Math.round(frac*100)+'%';
  $('secBig').innerHTML=sec+'<span>초</span>';
  $('hsTap').textContent='🚰 수도 '+sec+'초 · 내 수도 초당 '+f+'ml';$('hsTap').classList.toggle('hidden',!f);
- $('flowNote').textContent=f?`내 수도 기준 (초당 ${f}ml)`:'평균 120ml/초 기준이에요. 내 수도를 재보면 더 정확해요.';
+ $('flowNote').classList.remove('saved');$('flowNote').textContent=f?`내 수도 기준 (초당 ${f}ml)`:'평균 120ml/초 기준이에요. 내 수도를 재보면 더 정확해요.';
  $('drain').textContent=brand.drain?'면 다 익으면 '+brand.drain:'';
  $('over').textContent=h>pot.depth*0.8?'냄비가 작아요. 끓으면 넘쳐요. 더 큰 냄비로 바꿔 보세요.':'';
  $('est').textContent=(!brand.exact&&bags>1)||brand.custom?'※ 이 라면의 2봉 이상 물 양은 추정값이에요.':'';
  stopAlarm();stopPour();stopBoil();resetBoil();pourReset();$('calLive').textContent='0.00초';cancelLoop(calI);calT0=0;$('calBtn').textContent='시작';$('calOut').textContent='';syncCal(false);sfx.result()}
-function syncCal(open){const has=!!flow();$('calBox').classList.toggle('hidden',has&&!open);$('calReopen').classList.toggle('hidden',!has||!!open);$('calReopen').textContent='📏 내 수도 속도 다시 재기 (지금 초당 '+flow()+'ml)';$('howCal').classList.toggle('hidden',has);$('goCal').classList.toggle('hidden',has)}
+function syncCal(open){const has=!!flow(),vis=!has||!!open;$('calBox').classList.toggle('hidden',!vis);$('stepDiv').classList.toggle('hidden',!vis);$('tapTag').classList.toggle('hidden',!vis);$('calClose').classList.toggle('hidden',!has||!open);$('calTitle').textContent=has?'📏 내 수도 속도 다시 재기':'📏 내 수도 속도 재기 · 처음 한 번만';$('calReopen').classList.toggle('hidden',!has||!!open);$('calReopen').textContent='📏 내 수도 속도 다시 재기 (지금 초당 '+flow()+'ml)';$('howCal').classList.toggle('hidden',has);$('goCal').classList.toggle('hidden',has)}
 function setTab(t){document.querySelectorAll('#rtabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['p1','p2','p3','p4'].forEach(id=>$(id).classList.toggle('hidden',id!==t));window.scrollTo(0,0)}
 document.querySelectorAll('#rtabs .tab').forEach(b=>b.onclick=()=>{setTab(b.dataset.t);sfx.tap()});
 const CUPS=[{id:'paper',name:'종이컵',ml:180},{id:'b500',name:'생수병 500ml',ml:500},{id:'b1000',name:'생수병 1L',ml:1000},{id:'b2000',name:'생수병 2L',ml:2000}];
@@ -472,7 +489,8 @@ $('calBtn').onclick=()=>{if(!calT0){calT0=performance.now();$('calBtn').textCont
   cancelLoop(calI);calI=loop(()=>{$('calLive').textContent=((performance.now()-calT0)/1000).toFixed(2)+'초'});return}
  const s=(performance.now()-calT0)/1000;calT0=0;cancelLoop(calI);$('calLive').textContent=s.toFixed(2)+'초';$('calBtn').textContent='다시 재기';
  if(s<.7||s>(cup.ml>=1000?240:120)){$('calOut').textContent='시간이 이상해요. 다시 재 주세요.';return}
- const fl=Math.round(cup.ml/s);st('rwFlow',String(fl));renderResult();setTab('p3');$('calLive').textContent=s.toFixed(2)+'초';$('calOut').textContent='초당 '+fl+'ml 저장!'};
+ const fl=Math.round(cup.ml/s);st('rwFlow',String(fl));renderResult();setTab('p3');const n=$('flowNote');n.textContent='✔ 초당 '+fl+'ml 저장! 이제 아래 버튼만 누르면 돼요';n.classList.add('saved');n.classList.remove('flashy');void n.offsetWidth;n.classList.add('flashy')};
+$('calClose').onclick=()=>{if(calT0){cancelLoop(calI);calT0=0;$('calBtn').textContent='시작';$('calLive').textContent='0.00초';$('calOut').textContent=''}syncCal(false);sfx.tap()};
 $('calReopen').onclick=()=>{syncCal(true);sfx.tap();$('calBox').scrollIntoView({behavior:'smooth',block:'center'})};
 $('goCal').onclick=()=>{setTab('p3');sfx.tap();const e=$('calSec');requestAnimationFrame(()=>{e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.remove('flashy');void e.offsetWidth;e.classList.add('flashy')})};
 $('go').onclick=()=>{show('result');setTab('p1');renderResult()};
