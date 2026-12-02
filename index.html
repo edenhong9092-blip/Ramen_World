@@ -346,7 +346,7 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
         <tr><td>너구리 (농심)</td><td>550ml</td><td>-</td><td><a href="https://blog.nongshim.com/1862" rel="nofollow noopener" target="_blank">농심 공식 블로그</a></td></tr>
       </tbody>
     </table>
-    <p class="small">확인일 2026-11-28. 공식 출처에서 확인한 값만 적었어.</p>
+    <p class="small">확인일 2026-11-28. 표의 값은 공식 출처에서 확인한 값이야. 앱의 나머지 라면은 블로그 등에 정리된 봉지 뒷면 조리법 기준이고, 화면에 따로 표시해 뒀어.</p>
   </section>
   <p class="small">라면 워리어 · 물 높이 계산기. 제품명은 각 제조사의 상표이며, 이 앱은 제조사와 관련 없는 개인 제작 도구야.</p>
 </footer>
@@ -436,8 +436,8 @@ function resetIntro(){stopIntro();stage=0;gate.classList.remove('hidden');$('tit
 /* ===== 계산 (기존 앱 로직) ===== */
 const SHIN={1:550,2:880,3:1400,4:1800};
 const RATIO={1:1,2:SHIN[2]/(SHIN[1]*2),3:SHIN[3]/(SHIN[1]*3),4:SHIN[4]/(SHIN[1]*4)};
-const BRANDS=[{id:'shin',name:'신라면',one:550,exact:true,boil:270},{id:'jin',name:'진라면',one:500,boil:270},{id:'sam',name:'삼양라면',one:500,boil:270},{id:'neo',name:'너구리',one:550,boil:300},{id:'ansung',name:'안성탕면',one:500,boil:270},{id:'yeol',name:'열라면',one:550,boil:270},{id:'cham',name:'참깨라면',one:550,boil:270},
- {id:'jjapa',name:'짜파게티',one:600,boil:300,drain:'물 8숟갈만 남기고 따라 버린 뒤 스프 넣고 볶아.'},{id:'buldak',name:'불닭볶음면',one:600,boil:300,drain:'물 8숟갈만 남기고 따라 버린 뒤 소스 넣고 볶아.'},{id:'custom',name:'기타(직접)',one:550,boil:270,custom:true}];
+const BRANDS=[{id:'shin',name:'신라면',one:550,exact:true,boil:270},{id:'jin',name:'진라면',one:550,boil:240,blog:1},{id:'sam',name:'삼양라면',one:550,boil:240,blog:1},{id:'neo',name:'너구리',one:550,boil:300},{id:'ansung',name:'안성탕면',one:550,boil:270,blog:1},{id:'yeol',name:'열라면',one:500,boil:240,blog:1},{id:'cham',name:'참깨라면',one:500,boil:240,blog:1},
+ {id:'jjapa',name:'짜파게티',one:600,boil:300,blog:1,drain:'물 8숟갈만 남기고 따라 버린 뒤 스프 넣고 볶아.'},{id:'buldak',name:'불닭볶음면',one:600,boil:300,blog:1,drain:'물 8숟갈만 남기고 따라 버린 뒤 소스 넣고 볶아.'},{id:'custom',name:'기타(직접)',one:550,boil:270,custom:true}];
 const POTS=[{id:'p16',name:'편수 16cm',d:16,depth:8,note:'1봉용'},{id:'p18',name:'양은 18cm',d:18,depth:8.5,note:'1~2봉'},{id:'p20',name:'양은 20cm',d:20,depth:9,note:'2~3봉'},{id:'p22',name:'양은 22cm',d:22,depth:9.5,note:'3~4봉'}];
 const DEFAULT_FLOW=120,FINGER_CM=2;
 let pot=POTS[2],brand=BRANDS[0],bags=1,customMl=550;
@@ -497,7 +497,7 @@ function renderResult(){
  $('flowNote').classList.remove('saved');$('flowNote').textContent=f?`내 수도 기준 (초당 ${f}ml)`:'평균 120ml/초 기준이에요. 내 수도를 재보면 더 정확해요.';
  $('drain').textContent=brand.drain?'면 다 익으면 '+brand.drain:'';
  $('over').textContent=h>pot.depth*0.8?'냄비가 작아요. 끓으면 넘쳐요. 더 큰 냄비로 바꿔 보세요.':'';
- $('est').textContent=(!brand.exact&&bags>1)||brand.custom?'※ 이 라면의 2봉 이상 물 양은 추정값이에요.':'';
+ $('est').textContent=[(!brand.exact&&bags>1)||brand.custom?'※ 이 라면의 2봉 이상 물 양은 추정값이에요.':'',brand.blog?'※ 공식 페이지가 아니라 블로그 등에 정리된 조리법 기준이에요. 봉지 뒷면과 다르면 뒷면이 맞아요.':''].filter(Boolean).join(' ');
  stopAlarm();stopPour();stopBoil();resetBoil();pourReset();$('calLive').textContent='0.00초';cancelLoop(calI);calT0=0;$('calBtn').textContent='시작';$('calOut').textContent='';syncCal(false);if(!quietRender)sfx.result()}
 function syncCal(open){const has=!!flow(),vis=!has||!!open;$('calBox').classList.toggle('hidden',!vis);$('stepDiv').classList.toggle('hidden',!vis);$('tapTag').classList.toggle('hidden',!vis);$('calClose').classList.toggle('hidden',!has||!open);$('calTitle').textContent=has?'📏 내 수도 속도 다시 재기':'📏 내 수도 속도 재기 · 처음 한 번만';$('calReopen').classList.toggle('hidden',!has||!!open);$('calReopen').textContent='📏 내 수도 속도 다시 재기 (지금 초당 '+flow()+'ml)';$('howCal').classList.toggle('hidden',has);$('goCal').classList.toggle('hidden',has)}
 function setTab(t){document.querySelectorAll('#rtabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['p1','p2','p3','p4'].forEach(id=>$(id).classList.toggle('hidden',id!==t));window.scrollTo(0,0)}
