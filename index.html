@@ -160,7 +160,7 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 .skip{position:absolute;left:10px;top:10px;font-size:12px;background:var(--panel);color:var(--cream);border:3px solid var(--pot);padding:8px 10px;min-height:40px;cursor:pointer;font-family:var(--ko);z-index:3}
 .gmute{position:absolute;right:10px;top:10px;z-index:3}
 .gcredit{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:7px 12px;background:var(--shadow);border-top:3px solid var(--pot);font-family:var(--px);font-size:9px;color:var(--yellow)}
-.hint{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-size:11px;opacity:.6}
+.hint{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-size:14px;font-weight:700;color:var(--yellow);animation:blink 1.4s steps(2) infinite}.hint small{display:block;font-size:11px;font-weight:400;color:var(--cream);opacity:.7;margin-top:4px}
 #scene{position:absolute;inset:0;display:none;background:#120c20}
 #scene.show{display:block}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:auto}
@@ -186,6 +186,11 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
 .start{position:absolute;left:0;right:0;bottom:90px;text-align:center;font-size:14px;color:var(--yellow);animation:blink 1s steps(2) infinite;font-family:var(--px)}
 .drafttag{position:fixed;top:0;right:0;z-index:60;font-size:10px;background:var(--yellow);color:var(--ink);padding:2px 6px;font-family:var(--ko)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (min-width:900px){
+ body{background:#0F0A18 repeating-linear-gradient(45deg,#150E22 0 14px,#0F0A18 14px 28px)}
+ body::before{content:"📱 폰으로 열면 수도 앞에서 바로 써요\A 라면 워리어 · 물 높이 계산기";white-space:pre;position:fixed;left:calc(50% + 250px);top:40px;max-width:260px;font-size:14px;line-height:1.8;color:var(--yellow);font-family:var(--ko)}
+ #app{box-shadow:0 0 0 4px var(--cream),12px 12px 0 var(--red)}
+}
 </style>
 </head>
 <body class="scan">
@@ -198,9 +203,9 @@ body{background:#0F0A18;color:var(--cream);font-family:var(--ko);display:flex;ju
   <button class="mutebtn gmute" id="gmute">SND ON</button>
   <canvas class="coin" id="cCoin"></canvas>
   <div class="insert" id="insert">INSERT RAMEN</div>
-  <div class="hint" id="hint">화면을 탭하면 소리가 나요</div>
+  <div class="hint" id="hint">👆 화면을 탭해서 시작<small>소리가 나요 · 우측 위 SND로 끌 수 있어요</small></div>
   <div id="scene">
-    <video id="vid" src="img/intro2_full.mp4" muted playsinline preload="auto"></video>
+    <video id="vid" data-src="img/intro2_full.mp4" muted playsinline preload="auto"></video>
     <div class="bang" id="bang">!</div>
     <div class="dlg hidden" id="dlg"><div class="who" id="who">???</div><div id="txt"></div><span class="more" id="more">▼</span></div>
   </div>
@@ -419,7 +424,7 @@ function frame(){
  raf=requestAnimationFrame(frame)}
 function playIntro(){stage=1;frame.s=0;sfx.insert();$('insert').classList.add('hidden');$('cCoin').classList.add('hidden');$('hint').classList.add('hidden');$('crL').textContent='RAMEN 01/01';
  $('skip').classList.remove('hidden');scene.classList.add('show');
- try{vid.currentTime=0;vid.play()}catch(e){}
+ if(!vid.getAttribute('src'))vid.src=vid.dataset.src;try{vid.currentTime=0;vid.play()}catch(e){}
  clock0=performance.now();raf=requestAnimationFrame(frame)}
 $('skip').onclick=e=>{e.stopPropagation();showTitle()};
 gate.addEventListener('click',()=>{
@@ -586,6 +591,8 @@ buildPick();load();sync();
 seen=st('ramenSeen')==='1';
 if(fromLink()){gate.classList.add('hidden');openResult()}
 else if(seen){gate.classList.add('hidden');enter();if(st('rwState'))openResult()}
+/* 인트로 영상(3.9MB)은 처음 보는 사람만 받아. 재방문·공유 링크는 안 받아서 빨라 */
+if(!seen&&!fromLink()){vid.src=vid.dataset.src}
 /* 물 차오르는 영상: 파일이 있으면 data-src로 지정(없을 때 404 방지) */
 /* PWA 서비스워커 */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
